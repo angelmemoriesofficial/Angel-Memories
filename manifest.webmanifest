@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Angel Memories",
+  "short_name": "Angel Memories",
+  "description": "Your Memories • Our Care — Private Cloud Gallery",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0862FE",
+  "theme_color": "#0862FE",
+  "icons": [
+    {
+      "src": "./apk%20icon.png",
+      "sizes": "1536x1536",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
