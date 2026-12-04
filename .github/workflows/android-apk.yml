@@ -29,7 +29,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -59,7 +58,7 @@ jobs:
           if re.search(r'<string name="custom_url_scheme">.*?</string>', content):
               content = re.sub(r'<string name="custom_url_scheme">.*?</string>', scheme, content)
           else:
-              content = content.replace("</resources>", f"    {scheme}\\n</resources>")
+              content = content.replace("</resources>", f"    {scheme}\n</resources>")
           strings.write_text(content)
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
@@ -72,7 +71,7 @@ jobs:
                       </intent-filter>
           """
           if 'android:scheme="@string/custom_url_scheme"' not in content:
-              match = re.search(r'([ \\t]*)</activity>', content)
+              match = re.search(r'(\\s*)</activity>', content)
               if not match:
                   raise SystemExit("Could not find MainActivity closing tag in AndroidManifest.xml")
               content = content[:match.start()] + intent_filter + content[match.start():]
