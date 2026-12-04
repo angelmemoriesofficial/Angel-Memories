@@ -1262,47 +1262,63 @@ body img.profile-btn-photo,body #profilePhoto{content:normal!important}
 <div class="modal" id="loginModal"><div class="modalbox"><button class="close" onclick="closeLogin()">✕</button><img class="auth-brand-logo" src="/logo.png" alt="Angel Memories Logo"><h2>Angel Memories</h2><p id="authHeading">Login to your account</p><button type="button" id="googleLoginBtn" onclick="signInWithGoogle()" style="width:100%;margin:10px 0;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:9px;padding:12px 16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span aria-hidden="true" style="font-size:19px;font-weight:bold;color:#4285f4">G</span> Continue with Google</button><p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">অথবা Email দিয়ে Login করুন</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email"><br><input id="authPassword" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password"><br><button id="authSubmit" onclick="submitAuth()">Login</button><p><button style="background:#263c63;color:white" onclick="toggleAuthMode()" id="authToggle">Create new account</button></p><p id="authMessage" style="font-size:13px;color:#ffe58a"></p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
-import { Capacitor, registerPlugin } from 'https://esm.sh/@capacitor/core@8.6.2';
-import { App } from 'https://esm.sh/@capacitor/app@8.0.0';
-import { Browser } from 'https://esm.sh/@capacitor/browser@8.0.0';
-// Expose the actual Capacitor runtime to the legacy inline application scripts.
-window.Capacitor=Capacitor;
-window.AMApp=App;
-window.AMBrowser=Browser;
-window.AMApkDownloader=registerPlugin('ApkDownloader');
-async function finishNativeGoogleLogin(rawUrl){
+window.AMNativeReady=(async()=>{
  try{
-  if(!rawUrl||!rawUrl.startsWith('bd.littleangel.gallery://login-callback'))return;
-  try{await Browser.close();}catch(_){}
-  const callback=new URL(rawUrl);
-  const code=callback.searchParams.get('code');
-  if(code){
-   const {error}=await window.AMSupabase.auth.exchangeCodeForSession(code);
-   if(error)throw error;
-   const message=document.getElementById('authMessage');
-   if(message)message.textContent='Google Login সফল হয়েছে।';
-   const modal=document.getElementById('loginModal');
-   if(modal)modal.style.display='none';
-   window.location.reload();
-   return;
+  const [{Capacitor,registerPlugin},{App},{Browser}]=await Promise.all([
+   import('https://esm.sh/@capacitor/core@8.6.2'),
+   import('https://esm.sh/@capacitor/app@8.0.0'),
+   import('https://esm.sh/@capacitor/browser@8.0.0')
+  ]);
+  // Keep Capacitor's native-injected bridge when present; otherwise use the
+  // imported runtime. This avoids accidentally treating the APK as a website.
+  const injected=window.Capacitor;
+  window.Capacitor=injected||Capacitor;
+  window.AMNativePlatform=!!(
+   injected?.isNativePlatform?.()||Capacitor.isNativePlatform?.()||
+   location.hostname==='localhost'||location.protocol==='capacitor:'
+  );
+  window.AMApp=App;
+  window.AMBrowser=Browser;
+  window.AMApkDownloader=registerPlugin('ApkDownloader');
+  async function finishNativeGoogleLogin(rawUrl){
+   try{
+    if(!rawUrl||!rawUrl.startsWith('bd.littleangel.gallery://login-callback'))return;
+    try{await Browser.close();}catch(_){}
+    const callback=new URL(rawUrl);
+    const code=callback.searchParams.get('code');
+    if(!code){
+     const reason=callback.searchParams.get('error_description')||callback.searchParams.get('error')||'Google Login সম্পন্ন হয়নি।';
+     throw new Error(reason);
+    }
+    const {error}=await window.AMSupabase.auth.exchangeCodeForSession(code);
+    if(error)throw error;
+    const modal=document.getElementById('loginModal');
+    if(modal)modal.style.display='none';
+    window.location.reload();
+   }catch(error){
+    const message=document.getElementById('authMessage');
+    if(message)message.textContent='Google Login ব্যর্থ: '+(error?.message||'আবার চেষ্টা করুন।');
+    const button=document.getElementById('googleLoginBtn');
+    if(button){button.disabled=false;button.style.opacity='1';}
+   }
   }
-  const errorText=callback.searchParams.get('error_description')||callback.searchParams.get('error')||'Google Login সম্পন্ন হয়নি।';
-  const message=document.getElementById('authMessage');
-  if(message)message.textContent=decodeURIComponent(errorText.replace(/\\+/g,' '));
+  App.addListener('appUrlOpen',({url})=>finishNativeGoogleLogin(url));
+  const launch=await App.getLaunchUrl();
+  if(launch?.url)await finishNativeGoogleLogin(launch.url);
+  window.dispatchEvent(new Event('angelmemories-native-ready'));
+  return true;
  }catch(error){
-  const message=document.getElementById('authMessage');
-  if(message)message.textContent='Google Login ব্যর্থ: '+(error?.message||'আবার চেষ্টা করুন।');
+  window.AMNativeInitError=error;
+  console.error('Angel Memories native login initialization failed:',error);
+  return false;
  }
-}
-App.addListener('appUrlOpen',({url})=>finishNativeGoogleLogin(url));
-App.getLaunchUrl().then(result=>{if(result?.url)finishNativeGoogleLogin(result.url);}).catch(()=>{});
-window.dispatchEvent(new Event('angelmemories-native-ready'));
+})();
 </script>
 
 <script>
 const SUPABASE_URL='https://inlysjhdyezvsrnlfpls.supabase.co';
 const SUPABASE_KEY='sb_publishable_p2PEvAfW73p5w_7VAPrddw_ErteRFY3';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); window.AMSupabase=sb;
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true}}); window.AMSupabase=sb;
 let authMode='login';
 let currentUser=null;
 let currentRole='user';
@@ -1359,7 +1375,14 @@ async function signInWithGoogle(){
  if(btn){btn.disabled=true;btn.style.opacity='.7';}
  if(msg)msg.textContent='Google দিয়ে নিরাপদে প্রবেশ করা হচ্ছে...';
  try{
-  const nativeApp=!!(window.Capacitor?.isNativePlatform?.());
+  // Capacitor's Android WebView normally runs on localhost. Detect it even
+  // before the optional ESM plugin imports have finished loading.
+  const nativeApp=window.AMNativePlatform===true||
+   !!window.Capacitor?.isNativePlatform?.()||
+   window.location.hostname==='localhost'||
+   window.location.protocol==='capacitor:';
+  if(nativeApp&&window.AMNativeReady)await window.AMNativeReady;
+  if(nativeApp&&!window.AMBrowser?.open)throw new Error('Android Login module চালু হয়নি। ইন্টারনেট সংযোগ দিয়ে অ্যাপ বন্ধ করে আবার খুলুন।');
   const redirectTo=nativeApp?'bd.littleangel.gallery://login-callback':'https://angel-memories-official.vercel.app';
   const {data,error}=await sb.auth.signInWithOAuth({
    provider:'google',
@@ -1610,7 +1633,7 @@ async function searchMemories(){
 sb.auth.onAuthStateChange(()=>{setTimeout(()=>refreshSession(),0)});
 const initialPage=location.hash.replace('#','');renderPage(initialPage||'home');if(!history.state?.angelMemories){history.replaceState({angelMemories:true,base:true,page:currentPage},'','#'+currentPage);}
 refreshSession();
-setupNativeAuthDeepLinks().catch(error=>console.warn('Native auth deep link setup:',error));
+// Native OAuth callback handling is registered by the Capacitor module above.
 
 // Native Android WebView does not reliably honor the HTML download attribute.
 // Open the APK attachment in Android's external browser/download handler.
