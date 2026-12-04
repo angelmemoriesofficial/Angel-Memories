@@ -1001,7 +1001,7 @@ footer>img{display:block;width:92px;height:78px;object-fit:contain;margin:0 auto
 </head>
 <body>
 <header>
- <div class="brand"><img src="/logo.png" alt="Angel Memories Logo"><div><strong>Angel Memories</strong><small>Private Cloud Gallery</small></div></div>
+ <div class="brand"><img src="/logo.webp" alt="Angel Memories Logo"><div><strong>Angel Memories</strong><small>Private Cloud Gallery</small></div></div>
  <nav id="mainNav"><a href="#home" data-page="home" onclick="showPage('home')">Home</a><a href="#gallery" data-page="gallery" onclick="showPage('gallery')">Gallery</a><a href="#albums" data-page="albums" onclick="showPage('albums')">Albums</a><a href="#backup" data-page="backup" onclick="showPage('backup')">Backup</a><a href="#vault" data-page="vault" onclick="showPage('vault')">Private Vault</a><a href="#videos" data-page="videos" onclick="showPage('videos')">Videos</a><a href="#documents" data-page="documents" onclick="showPage('documents')">Documents</a><a href="#about" data-page="about" onclick="showPage('about')">About</a><a href="#contact" data-page="contact" onclick="showPage('contact')">Contact</a></nav>
  <div class="header-actions"><button id="backBtn" onclick="goBack()" title="আগের পেজে ফিরে যান">← Back</button><button id="profileBtn" onclick="openProfile()"><img id="profileBtnPhoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23064dbd'/%3E%3Ccircle cx='60' cy='43' r='21' fill='%23fff'/%3E%3Cpath d='M20 112c3-25 19-38 40-38s37 13 40 38' fill='%23fff'/%3E%3C/svg%3E" alt="" class="profile-btn-photo"><span>Profile</span></button><button id="adminBtn" style="display:none" onclick="showPage('adminDashboard')">🛡️ Admin</button><button id="settingsBtn" onclick="showPage('settings')">⚙️ Settings</button><button id="loginBtn" onclick="openLogin()">Login</button></div>
 </header>
@@ -1110,7 +1110,7 @@ footer>img{display:block;width:92px;height:78px;object-fit:contain;margin:0 auto
  <p class="contact-intro">আমাদের সঙ্গে যোগাযোগ করুন</p>
  <div class="contact-card">
   <div class="contact-brand">
-   <img src="/logo.png" alt="Angel Memories Logo">
+   <img src="/logo.webp" alt="Angel Memories Logo">
    <div><h2>Angel Memories</h2><p>SUPPORT &amp; CUSTOMER CARE</p></div>
   </div>
   <p class="contact-message">আপনার কোনো প্রশ্ন, মতামত বা সহযোগিতার প্রয়োজন হলে আমাদের সঙ্গে যোগাযোগ করুন। আমরা আপনাকে সহায়তা করতে প্রস্তুত।</p>
@@ -1125,9 +1125,9 @@ footer>img{display:block;width:92px;height:78px;object-fit:contain;margin:0 auto
 </section>
 </main>
 <div class="page-logout" style="text-align:center;padding:18px 12px 8px"><button type="button" id="footerLogoutBtn" style="display:none" onclick="signOut()">↪ Logout</button></div>
-<footer><img src="/logo.png" alt="Angel Memories Logo"><h3 style="color:#ffd45c">Angel Memories</h3><p>Your Story, Your Memories</p><p>© 2026 Angel Memories. All Rights Reserved.</p></footer>
+<footer><img src="/logo.webp" alt="Angel Memories Logo"><h3 style="color:#ffd45c">Angel Memories</h3><p>Your Story, Your Memories</p><p>© 2026 Angel Memories. All Rights Reserved.</p></footer>
 <div class="photo-view" id="photoView" role="dialog" aria-modal="true" aria-label="ছবির বড় ভিউ" onclick="if(event.target===this)closePhotoView()"><p class="photo-title" id="photoViewTitle"></p><img id="photoViewImage" alt="Full size memory"><div class="photo-actions"><button type="button" onclick="zoomPhoto(1.2)">＋ Zoom</button><button type="button" onclick="zoomPhoto(.833333)">－ Zoom</button><button type="button" onclick="resetPhotoZoom()">Reset</button><button type="button" id="photoDeleteBtn" class="danger" style="display:none" onclick="deletePhotoFromView()">🗑 Delete</button><button type="button" onclick="closePhotoView()">✕ Close</button></div></div>
-<div class="modal" id="loginModal"><div class="modalbox"><button class="close" onclick="closeLogin()">✕</button><img class="auth-brand-logo" src="/logo.png" alt="Angel Memories Logo"><h2>Angel Memories</h2><p id="authHeading">Login to your account</p><button type="button" id="googleLoginBtn" onclick="signInWithGoogle()" style="width:100%;margin:10px 0;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:9px;padding:12px 16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span aria-hidden="true" style="font-size:19px;font-weight:bold;color:#4285f4">G</span> Continue with Google</button><p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">অথবা Email দিয়ে Login করুন</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email"><br><input id="authPassword" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password"><br><button id="authSubmit" onclick="submitAuth()">Login</button><p><button style="background:#263c63;color:white" onclick="toggleAuthMode()" id="authToggle">Create new account</button></p><p id="authMessage" style="font-size:13px;color:#ffe58a"></p></div></div>
+<div class="modal" id="loginModal"><div class="modalbox"><button class="close" onclick="closeLogin()">✕</button><img class="auth-brand-logo" src="/logo.webp" alt="Angel Memories Logo"><h2>Angel Memories</h2><p id="authHeading">Login to your account</p><button type="button" id="googleLoginBtn" onclick="signInWithGoogle()" style="width:100%;margin:10px 0;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:9px;padding:12px 16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span aria-hidden="true" style="font-size:19px;font-weight:bold;color:#4285f4">G</span> Continue with Google</button><p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">অথবা Email দিয়ে Login করুন</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email"><br><input id="authPassword" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password"><br><button id="authSubmit" onclick="submitAuth()">Login</button><p><button style="background:#263c63;color:white" onclick="toggleAuthMode()" id="authToggle">Create new account</button></p><p id="authMessage" style="font-size:13px;color:#ffe58a"></p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
 import { Capacitor, registerPlugin } from 'https://esm.sh/@capacitor/core@8.6.2';
@@ -1215,7 +1215,7 @@ async function refreshSession(){
  currentRole='user';if(currentUser){const profile=await sb.from('profiles').select('role').eq('id',currentUser.id).maybeSingle();if(!profile.error&&profile.data?.role)currentRole=profile.data.role;}applyTheme(currentUser?.user_metadata?.theme||'dark');
  const loginBtn=document.getElementById('loginBtn');if(loginBtn){loginBtn.textContent='Login';loginBtn.onclick=openLogin;loginBtn.style.display=currentUser?'none':'inline-block';}const footerLogout=document.getElementById('footerLogoutBtn');if(footerLogout)footerLogout.style.display=currentUser?'inline-block':'none';
  document.getElementById('adminBtn').style.display=currentUser&&currentRole==='admin'?'inline-block':'none';
- const headerPhoto=document.getElementById('profileBtnPhoto');if(headerPhoto)headerPhoto.src='logo.png';
+ const headerPhoto=document.getElementById('profileBtnPhoto');if(headerPhoto)headerPhoto.src='logo.webp';
  if(currentUser)await loadProfile();
  document.getElementById('upload').style.display=currentUser?'block':'none';
  document.getElementById('adminDashboard').style.display=currentUser&&currentRole==='admin'?'block':'none';
