@@ -998,6 +998,42 @@ button.danger{background:linear-gradient(135deg,#b42336,#7e1728)!important;color
 .auth-brand-logo{display:block;width:112px;height:112px;object-fit:contain;margin:8px auto 12px;border-radius:18px}
 footer>img{display:block;width:92px;height:78px;object-fit:contain;margin:0 auto 8px}
 </style>
+
+<style id="angel-memories-blue-theme-final">
+/* Keep the chosen blue appearance consistent before and after authentication. */
+html body,html body[data-theme],html body[data-theme="light"]{
+ background:#0862FE!important;color:#fff!important;
+}
+html body header,html body footer,html body[data-theme] header,html body[data-theme] footer{
+ background:#0754db!important;color:#fff!important;border-color:rgba(255,255,255,.42)!important;
+}
+html body nav a,html body[data-theme] nav a,html body .brand strong,html body .brand small,
+html body h1,html body h2,html body h3,html body .subtitle,html body .about,
+html body footer p,html body .settings-card p,html body .settings-card li{
+ color:#fff!important;
+}
+html body .panel,html body .admin-tools,html body .settings-card,html body .contact-card,
+html body .home-share,html body .modalbox,html body .feature,html body .card,
+html body .album-tile,html body .backup-panel,html body .vault-panel,
+html body[data-theme] .panel,html body[data-theme] .settings-card,
+html body[data-theme] .feature,html body[data-theme] .card{
+ background:#0754db!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;
+}
+html body button,html body .home-share-buttons button,html body .home-share-buttons .download-apk{
+ background:#fff!important;color:#0648bd!important;border:1px solid #fff!important;
+}
+html body button.danger{background:#a51f35!important;color:#fff!important}
+html body input,html body textarea,html body select{
+ background:#0648bd!important;color:#fff!important;border-color:rgba(255,255,255,.48)!important;
+}
+html body input::placeholder,html body textarea::placeholder{color:#dbe8ff!important}
+html body .contact-item{background:#0648bd!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+html body .hero.page-section.active-page,html body .actions.page-section.active-page{
+ background:#0862FE!important;
+}
+html body .brand img{content:url('/logo.webp');object-fit:contain}
+</style>
+
 </head>
 <body>
 <header>
@@ -1161,7 +1197,7 @@ function openFastAccess(){showPage('gallery');setTimeout(()=>{const field=docume
 function openHomeShare(){showPage('home');setTimeout(()=>{const panel=document.querySelector('.home-share');if(panel)panel.scrollIntoView({behavior:'smooth',block:'center'});},120);}
 function openProfile(){showPage('profile');}
 function goToUpload(){if(!currentUser){openLogin();return;}showPage('upload');}
-function applyTheme(theme){document.body.dataset.theme=theme==='light'?'light':'dark';const dark=document.getElementById('darkThemeBtn'),light=document.getElementById('lightThemeBtn');if(dark)dark.style.outline=theme==='dark'?'2px solid #fff':'none';if(light)light.style.outline=theme==='light'?'2px solid #fff':'none';}
+function applyTheme(theme){document.body.dataset.theme='blue';const dark=document.getElementById('darkThemeBtn'),light=document.getElementById('lightThemeBtn');if(dark)dark.style.outline='none';if(light)light.style.outline='none';}
 function loadSettings(){const email=document.getElementById('settingsEmail'),role=document.getElementById('settingsRole'),uid=document.getElementById('settingsUserId');if(email)email.textContent=currentUser?.email||'Login করুন';if(role)role.textContent=currentUser?(currentRole==='admin'?'Administrator':'সাধারণ ব্যবহারকারী'):'—';if(uid)uid.textContent=currentUser?.id||'—';['newPassword','confirmNewPassword'].forEach(id=>{const field=document.getElementById(id);if(field)field.disabled=!currentUser;});document.getElementById('settingsMessage').textContent=currentUser?'':'সেটিংস ব্যবহার করতে আগে Login করুন।';document.getElementById('themeMessage').textContent=currentUser?'':'Theme সংরক্ষণ করতে Login করুন।';document.getElementById('adminSettingsCard').style.display=currentUser&&currentRole==='admin'?'block':'none';applyTheme(currentUser?.user_metadata?.theme||'dark');if(currentUser)loadStorageUsage();}
 async function saveThemePreference(theme){if(!currentUser){openLogin();return;}const msg=document.getElementById('themeMessage');msg.textContent='সংরক্ষণ হচ্ছে...';const {data,error}=await sb.auth.updateUser({data:{theme}});if(error){msg.textContent='Theme সংরক্ষণ হয়নি: '+error.message;return;}currentUser=data.user||currentUser;applyTheme(theme);msg.textContent='আপনার Theme সংরক্ষণ হয়েছে।';}
 function formatBytes(bytes){if(!bytes)return '0 Bytes';const units=['Bytes','KB','MB','GB','TB'];const i=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return (bytes/Math.pow(1024,i)).toFixed(i?2:0)+' '+units[i];}
