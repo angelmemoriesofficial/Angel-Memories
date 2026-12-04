@@ -1067,6 +1067,60 @@ body .brand img{content:url('/logo.webp')!important}
 body img.profile-btn-photo,body #profilePhoto{content:normal!important}
 </style>
 
+
+<style id="angel-memories-final-blue-theme-v3">
+/* Final theme override: use the full background shorthand so old gradient
+   declarations from earlier themes cannot reappear after authentication. */
+:root{
+ --navy:#0862FE;--gold:#ffffff;--white:#ffffff;
+ --am-bg:#0862FE;--am-panel:#0754db;--am-panel-2:#0648bd;
+ --am-gold:#ffffff;--am-gold-bright:#ffffff;--am-ink:#05265f;
+ --am-text:#ffffff;--am-muted:#e3edff;--am-line:rgba(255,255,255,.34);
+}
+html,body,body[data-theme],body[data-theme="dark"],body[data-theme="light"],body[data-theme="blue"]{
+ background:#0862FE!important;color:#fff!important;
+}
+body header,body footer,body .hero,body .actions,
+body .page-section,body .page-section.active-page,
+body .hero.page-section.active-page,body .actions.page-section.active-page{
+ background:#0862FE!important;color:#fff!important;
+}
+body header,body footer{
+ background:#0754db!important;color:#fff!important;
+ border-color:rgba(255,255,255,.45)!important;
+}
+body nav a,body nav a.active,body nav a:hover,body .brand strong,body .brand small,
+body h1,body h2,body h3,body h4,body p,body label,body .subtitle,
+body .about,body .profile-line,body .empty,body footer p{
+ color:#fff!important;
+}
+body .panel,body .admin-tools,body .settings-card,body .contact-card,
+body .home-share,body .modalbox,body .feature,body .card,body .album-tile,
+body .backup-panel,body .vault-panel,body .admin-row,body .contact-item,
+body .settings-grid{
+ background:#0754db!important;color:#fff!important;
+ border-color:rgba(255,255,255,.42)!important;
+}
+body button,body .download-apk,body .home-share-buttons button{
+ background:linear-gradient(135deg,#ffffff,#dceaff)!important;
+ color:#0648bd!important;border:1px solid #fff!important;
+}
+body button.danger{background:#a51f35!important;color:#fff!important}
+body input,body textarea,body select{
+ background:#0648bd!important;color:#fff!important;
+ border-color:rgba(255,255,255,.5)!important;
+}
+body input::placeholder,body textarea::placeholder{color:#dbe8ff!important}
+body .hero-banner-image{border-color:#fff!important}
+body .brand img{content:url('/logo.webp')!important}
+body img.profile-btn-photo,body #profilePhoto{content:normal!important}
+@media(max-width:600px){
+ body header{gap:8px!important}
+ body nav{max-width:100%;overflow-x:auto}
+ body .page-section{padding-left:12px!important;padding-right:12px!important}
+}
+</style>
+
 </head>
 <body>
 <header>
