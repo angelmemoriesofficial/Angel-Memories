@@ -1034,6 +1034,39 @@ html body .hero.page-section.active-page,html body .actions.page-section.active-
 html body .brand img{content:url('/logo.webp');object-fit:contain}
 </style>
 
+
+<style id="angel-memories-post-login-blue-enforcement">
+/* Enforce the selected blue palette after login and on every routed page. */
+html,body,body[data-theme],body[data-theme="light"],body[data-theme="dark"]{
+ background:#0862FE!important;color:#fff!important;
+}
+body header,body footer,body .hero,body .actions,body .page-section,
+body .page-section.active-page,body .hero.page-section.active-page,
+body .actions.page-section.active-page{
+ background-color:#0862FE!important;color:#fff!important;
+}
+body header,body footer{background:#0754db!important;border-color:rgba(255,255,255,.45)!important}
+body nav a,body nav a.active,body nav a:hover,body .brand strong,body .brand small,
+body h1,body h2,body h3,body h4,body p,body label,body .subtitle,body .about,
+body .profile-line,body .empty,body footer p{color:#fff!important}
+body .panel,body .admin-tools,body .settings-card,body .contact-card,body .home-share,
+body .modalbox,body .feature,body .card,body .album-tile,body .backup-panel,
+body .vault-panel,body .admin-row,body .contact-item{
+ background:#0754db!important;color:#fff!important;border-color:rgba(255,255,255,.42)!important;
+}
+body button,body .download-apk,body .home-share-buttons button{
+ background:#fff!important;color:#0648bd!important;border:1px solid #fff!important;
+}
+body button.danger{background:#a51f35!important;color:#fff!important}
+body input,body textarea,body select{
+ background:#0648bd!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important;
+}
+body input::placeholder,body textarea::placeholder{color:#dbe8ff!important}
+body .hero-banner-image{border-color:#fff!important}
+body .brand img{content:url('/logo.webp')!important}
+body img.profile-btn-photo,body #profilePhoto{content:normal!important}
+</style>
+
 </head>
 <body>
 <header>
