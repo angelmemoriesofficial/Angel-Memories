@@ -37,7 +37,7 @@ for density, size in adaptive_sizes.items():
 
 (ROOT / "values").mkdir(parents=True, exist_ok=True)
 (ROOT / "values" / "ic_launcher_background.xml").write_text(
-    '<resources><color name="ic_launcher_background">#061535</color></resources>\\n',
+    '<resources><color name="ic_launcher_background">#061535</color></resources>\n',
     encoding="utf-8"
 )
 (ROOT / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
