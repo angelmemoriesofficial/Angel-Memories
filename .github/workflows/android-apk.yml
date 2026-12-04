@@ -71,7 +71,7 @@ jobs:
                       </intent-filter>
           """
           if 'android:scheme="@string/custom_url_scheme"' not in content:
-              match = re.search(r'(\\s*)</activity>', content)
+              match = re.search(r'(\s*)</activity>', content)
               if not match:
                   raise SystemExit("Could not find MainActivity closing tag in AndroidManifest.xml")
               content = content[:match.start()] + intent_filter + content[match.start():]
