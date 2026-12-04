@@ -1195,6 +1195,26 @@ async function loadProfile(){
 }
 function closeLogin(){document.getElementById('loginModal').style.display='none';}
 function toggleAuthMode(){authMode=authMode==='login'?'signup':'login';document.getElementById('authHeading').textContent=authMode==='login'?'Login to your account':'Create your Angel Memories account';document.getElementById('authSubmit').textContent=authMode==='login'?'Login':'Sign Up';document.getElementById('authToggle').textContent=authMode==='login'?'Create new account':'Already have an account? Login';document.getElementById('authMessage').textContent='';}
+async function signInWithGoogle(){
+ const msg=document.getElementById('authMessage');
+ const btn=document.getElementById('googleLoginBtn');
+ if(btn){btn.disabled=true;btn.style.opacity='.7';}
+ if(msg)msg.textContent='Google দিয়ে নিরাপদে প্রবেশ করা হচ্ছে...';
+ try{
+  const redirectTo=window.location.origin;
+  const {error}=await sb.auth.signInWithOAuth({
+   provider:'google',
+   options:{
+    redirectTo,
+    queryParams:{prompt:'select_account'}
+   }
+  });
+  if(error)throw error;
+ }catch(e){
+  if(msg)msg.textContent='Google Login ব্যর্থ: '+(e.message||'আবার চেষ্টা করুন।');
+  if(btn){btn.disabled=false;btn.style.opacity='1';}
+ }
+}
 async function submitAuth(){
  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
  const msg=document.getElementById('authMessage'); if(!email||!password){msg.textContent='ইমেইল ও পাসওয়ার্ড দিন।';return}
@@ -1215,7 +1235,7 @@ async function refreshSession(){
  currentRole='user';if(currentUser){const profile=await sb.from('profiles').select('role').eq('id',currentUser.id).maybeSingle();if(!profile.error&&profile.data?.role)currentRole=profile.data.role;}applyTheme(currentUser?.user_metadata?.theme||'dark');
  const loginBtn=document.getElementById('loginBtn');if(loginBtn){loginBtn.textContent='Login';loginBtn.onclick=openLogin;loginBtn.style.display=currentUser?'none':'inline-block';}const footerLogout=document.getElementById('footerLogoutBtn');if(footerLogout)footerLogout.style.display=currentUser?'inline-block':'none';
  document.getElementById('adminBtn').style.display=currentUser&&currentRole==='admin'?'inline-block':'none';
- const headerPhoto=document.getElementById('profileBtnPhoto');if(headerPhoto)headerPhoto.src='logo.webp';
+ const headerPhoto=document.getElementById('profileBtnPhoto');
  if(currentUser)await loadProfile();
  document.getElementById('upload').style.display=currentUser?'block':'none';
  document.getElementById('adminDashboard').style.display=currentUser&&currentRole==='admin'?'block':'none';
