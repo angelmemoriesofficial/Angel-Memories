@@ -60,7 +60,7 @@ if manifest_path.exists():
     existing = False
     for intent in activity.findall("intent-filter"):
         data = intent.find("data")
-        if data is not None and data.get(android_ns + "scheme") == "com.angelmemories.app" and data.get(android_ns + "host") == "login-callback":
+        if data is not None and data.get(android_ns + "scheme") == "bd.littleangel.gallery" and data.get(android_ns + "host") == "login-callback":
             existing = True
             break
     if not existing:
@@ -68,8 +68,8 @@ if manifest_path.exists():
         ET.SubElement(intent, "action", {android_ns + "name": "android.intent.action.VIEW"})
         ET.SubElement(intent, "category", {android_ns + "name": "android.intent.category.DEFAULT"})
         ET.SubElement(intent, "category", {android_ns + "name": "android.intent.category.BROWSABLE"})
-        ET.SubElement(intent, "data", {android_ns + "scheme": "com.angelmemories.app", android_ns + "host": "login-callback"})
+        ET.SubElement(intent, "data", {android_ns + "scheme": "bd.littleangel.gallery", android_ns + "host": "login-callback"})
     tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
-    print("Registered com.angelmemories.app://login-callback deep link.")
+    print("Registered bd.littleangel.gallery://login-callback deep link.")
 else:
     raise SystemExit("Android manifest not found; cannot register OAuth callback")
