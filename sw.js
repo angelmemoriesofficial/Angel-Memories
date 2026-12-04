@@ -1,7 +1,8 @@
-const CACHE_NAME = 'angel-memories-shell-v6';
+const CACHE_NAME = 'angel-memories-shell-v7';
 const APP_SHELL = [
   './',
   './index.html',
+  './logo.webp',
   './logo.png',
   './apk%20icon.png',
   './hero.png',
