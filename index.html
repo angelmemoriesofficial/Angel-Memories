@@ -1270,13 +1270,39 @@ window.Capacitor=Capacitor;
 window.AMApp=App;
 window.AMBrowser=Browser;
 window.AMApkDownloader=registerPlugin('ApkDownloader');
+async function finishNativeGoogleLogin(rawUrl){
+ try{
+  if(!rawUrl||!rawUrl.startsWith('bd.littleangel.gallery://login-callback'))return;
+  try{await Browser.close();}catch(_){}
+  const callback=new URL(rawUrl);
+  const code=callback.searchParams.get('code');
+  if(code){
+   const {error}=await window.AMSupabase.auth.exchangeCodeForSession(code);
+   if(error)throw error;
+   const message=document.getElementById('authMessage');
+   if(message)message.textContent='Google Login সফল হয়েছে।';
+   const modal=document.getElementById('loginModal');
+   if(modal)modal.style.display='none';
+   window.location.reload();
+   return;
+  }
+  const errorText=callback.searchParams.get('error_description')||callback.searchParams.get('error')||'Google Login সম্পন্ন হয়নি।';
+  const message=document.getElementById('authMessage');
+  if(message)message.textContent=decodeURIComponent(errorText.replace(/\\+/g,' '));
+ }catch(error){
+  const message=document.getElementById('authMessage');
+  if(message)message.textContent='Google Login ব্যর্থ: '+(error?.message||'আবার চেষ্টা করুন।');
+ }
+}
+App.addListener('appUrlOpen',({url})=>finishNativeGoogleLogin(url));
+App.getLaunchUrl().then(result=>{if(result?.url)finishNativeGoogleLogin(result.url);}).catch(()=>{});
 window.dispatchEvent(new Event('angelmemories-native-ready'));
 </script>
 
 <script>
 const SUPABASE_URL='https://inlysjhdyezvsrnlfpls.supabase.co';
 const SUPABASE_KEY='sb_publishable_p2PEvAfW73p5w_7VAPrddw_ErteRFY3';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); window.AMSupabase=sb;
 let authMode='login';
 let currentUser=null;
 let currentRole='user';
@@ -1333,15 +1359,21 @@ async function signInWithGoogle(){
  if(btn){btn.disabled=true;btn.style.opacity='.7';}
  if(msg)msg.textContent='Google দিয়ে নিরাপদে প্রবেশ করা হচ্ছে...';
  try{
-  const redirectTo='https://angel-memories-official.vercel.app';
-  const {error}=await sb.auth.signInWithOAuth({
+  const nativeApp=!!(window.Capacitor?.isNativePlatform?.());
+  const redirectTo=nativeApp?'bd.littleangel.gallery://login-callback':'https://angel-memories-official.vercel.app';
+  const {data,error}=await sb.auth.signInWithOAuth({
    provider:'google',
    options:{
     redirectTo,
+    skipBrowserRedirect:nativeApp,
     queryParams:{prompt:'select_account'}
    }
   });
   if(error)throw error;
+  if(nativeApp){
+   if(!data?.url)throw new Error('Google sign-in URL পাওয়া যায়নি।');
+   await window.AMBrowser.open({url:data.url});
+  }
  }catch(e){
   if(msg)msg.textContent='Google Login ব্যর্থ: '+(e.message||'আবার চেষ্টা করুন।');
   if(btn){btn.disabled=false;btn.style.opacity='1';}
