@@ -1160,107 +1160,32 @@ function loadSettings(){const email=document.getElementById('settingsEmail'),rol
 async function saveThemePreference(theme){if(!currentUser){openLogin();return;}const msg=document.getElementById('themeMessage');msg.textContent='সংরক্ষণ হচ্ছে...';const {data,error}=await sb.auth.updateUser({data:{theme}});if(error){msg.textContent='Theme সংরক্ষণ হয়নি: '+error.message;return;}currentUser=data.user||currentUser;applyTheme(theme);msg.textContent='আপনার Theme সংরক্ষণ হয়েছে।';}
 function formatBytes(bytes){if(!bytes)return '0 Bytes';const units=['Bytes','KB','MB','GB','TB'];const i=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return (bytes/Math.pow(1024,i)).toFixed(i?2:0)+' '+units[i];}
 async function loadStorageUsage(){const count=document.getElementById('storageFileCount'),used=document.getElementById('storageUsed'),msg=document.getElementById('storageMessage');if(!currentUser){count.textContent='Login প্রয়োজন';used.textContent='—';msg.textContent='নিজের Storage দেখতে Login করুন।';return;}msg.textContent='তথ্য লোড হচ্ছে...';const {data,error}=await sb.from('media_items').select('size_bytes');if(error){msg.textContent='Storage তথ্য পাওয়া যায়নি: '+error.message;count.textContent='—';used.textContent='—';return;}const total=(data||[]).reduce((sum,item)=>sum+(Number(item.size_bytes)||0),0);count.textContent=String(data?.length||0);used.textContent=formatBytes(total);msg.textContent=currentRole==='admin'?'Admin view: সব ব্যবহারকারীর মোট ফাইলের হিসাব।':'শুধু আপনার নিজের ফাইলের হিসাব।';}
-async function loadProfile(){const meta=currentUser?.user_metadata||{};const settingsEmail=document.getElementById('settingsEmail');if(settingsEmail)settingsEmail.textContent=currentUser?.email||'Login করুন';document.getElementById('profileEmail').textContent=currentUser?.email||'Login করুন';document.getElementById('profileUserId').textContent=currentUser?.id||'—';document.getElementById('profileRole').textContent=currentUser?(currentRole==='admin'?'Administrator':'User'):'—';document.getElementById('profileName').textContent=meta.display_name||currentUser?.email?.split('@')[0]||'আপনার নাম';document.getElementById('profilePhone').textContent=meta.phone||'যোগ করা হয়নি (ঐচ্ছিক)';document.getElementById('profileDetails').textContent=meta.profile_details||'যোগ করা হয়নি (ঐচ্ছিক)';document.getElementById('editProfileName').value=meta.display_name||'';document.getElementById('editProfilePhone').value=meta.phone||'';document.getElementById('editProfileDetails').value=meta.profile_details||'';const photo=document.getElementById('profilePhoto'),headerPhoto=document.getElementById('profileBtnPhoto');photo.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23064dbd'/%3E%3Ccircle cx='60' cy='43' r='21' fill='%23fff'/%3E%3Cpath d='M20 112c3-25 19-38 40-38s37 13 40 38' fill='%23fff'/%3E%3C/svg%3E';if(headerPhoto)headerPhoto.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23064dbd'/%3E%3Ccircle cx='60' cy='43' r='21' fill='%23fff'/%3E%3Cpath d='M20 112c3-25 19-38 40-38s37 13 40 38' fill='%23fff'/%3E%3C/svg%3E';if(currentUser&&meta.avatar_path){const {data,error}=await sb.storage.from('angel-memories').createSignedUrl(meta.avatar_path,3600);if(!error&&data?.signedUrl){photo.src=data.signedUrl;if(headerPhoto)headerPhoto.src=data.signedUrl;}}document.getElementById('profileMessage').textContent=currentUser?'আপনার নিজের অ্যাকাউন্টের তথ্য।':'Profile দেখতে Login করুন।';}
-async function saveProfile(){
- if(!currentUser){openLogin();return;}
- const msg=document.getElementById('profileMessage'),button=document.querySelector('[onclick="saveProfile()"]');
- const name=document.getElementById('editProfileName').value.trim(),phone=document.getElementById('editProfilePhone').value.trim(),details=document.getElementById('editProfileDetails').value.trim(),photoInput=document.getElementById('profilePhotoInput'),photoFile=photoInput.files[0];
- if(!name){msg.textContent='আপনার নাম লিখুন।';return;}
- if(photoFile&&(!photoFile.type||!photoFile.type.startsWith('image/'))){msg.textContent='শুধু ছবির ফাইল নির্বাচন করুন।';return;}
- if(photoFile&&photoFile.size>5*1024*1024){msg.textContent='ছবির সাইজ ৫ MB-এর কম হতে হবে।';return;}
- const oldAvatar=currentUser.user_metadata?.avatar_path||null;
- let avatarPath=oldAvatar,uploadedAvatar=null,profileSaved=false;
- if(button)button.disabled=true;
- msg.textContent='সংরক্ষণ হচ্ছে...';
- try{
-  if(photoFile){
-   const ext=(photoFile.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'jpg';
-   uploadedAvatar=currentUser.id+'/profile/avatar-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
-   const {error:uploadError}=await sb.storage.from('angel-memories').upload(uploadedAvatar,photoFile,{contentType:photoFile.type,upsert:false});
-   if(uploadError)throw new Error('ছবি আপলোড হয়নি: '+uploadError.message);
-   avatarPath=uploadedAvatar;
+const DEFAULT_PROFILE_AVATAR="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22%23064dbd%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2243%22%20r%3D%2221%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M20%20112c3-25%2019-38%2040-38s37%2013%2040%2038%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
+async function loadProfile(){
+ const meta=currentUser?.user_metadata||{};
+ const byId=id=>document.getElementById(id);
+ const settingsEmail=byId('settingsEmail');
+ if(settingsEmail)settingsEmail.textContent=currentUser?.email||'Login করুন';
+ byId('profileEmail').textContent=currentUser?.email||'Login করুন';
+ byId('profileUserId').textContent=currentUser?.id||'—';
+ byId('profileRole').textContent=currentUser?(currentRole==='admin'?'Administrator':'User'):'—';
+ byId('profileName').textContent=meta.display_name||currentUser?.email?.split('@')[0]||'আপনার নাম';
+ byId('profilePhone').textContent=meta.phone||'যোগ করা হয়নি (ঐচ্ছিক)';
+ byId('profileDetails').textContent=meta.profile_details||'যোগ করা হয়নি (ঐচ্ছিক)';
+ byId('editProfileName').value=meta.display_name||'';
+ byId('editProfilePhone').value=meta.phone||'';
+ byId('editProfileDetails').value=meta.profile_details||'';
+ const photo=byId('profilePhoto'),headerPhoto=byId('profileBtnPhoto');
+ if(photo)photo.src=DEFAULT_PROFILE_AVATAR;
+ if(headerPhoto)headerPhoto.src=DEFAULT_PROFILE_AVATAR;
+ if(currentUser&&meta.avatar_path){
+  const {data,error}=await sb.storage.from('angel-memories').createSignedUrl(meta.avatar_path,3600);
+  if(!error&&data?.signedUrl){
+   if(photo)photo.src=data.signedUrl;
+   if(headerPhoto)headerPhoto.src=data.signedUrl;
   }
-  const {data,error}=await sb.auth.updateUser({data:{display_name:name,phone,profile_details:details,avatar_path:avatarPath}});
-  if(error)throw error;
-  profileSaved=true;
-  currentUser=data.user||currentUser;
-  photoInput.value='';
-  await loadProfile();
-  msg.textContent='আপনার Profile সফলভাবে সংরক্ষণ হয়েছে।';
-  if(oldAvatar&&oldAvatar!==avatarPath){
-   const {error:cleanupError}=await sb.storage.from('angel-memories').remove([oldAvatar]);
-   if(cleanupError)msg.textContent+=' তবে পুরোনো Profile Photo পরিষ্কার করা যায়নি; Admin সহায়তা প্রয়োজন।';
-  }
- }catch(e){
-  if(profileSaved)msg.textContent='Profile সংরক্ষণ হয়েছে, তবে Profile Photo রিফ্রেশ করতে সমস্যা হয়েছে। আবার Profile খুলুন।';
-  else if(uploadedAvatar){const {error:cleanupError}=await sb.storage.from('angel-memories').remove([uploadedAvatar]);msg.textContent=(e.message||'Profile সংরক্ষণ হয়নি।')+(cleanupError?' | নতুন ছবি পরিষ্কার করা যায়নি।':'');}
-  else msg.textContent=e.message||'Profile সংরক্ষণ হয়নি। আবার চেষ্টা করুন।';
- }finally{if(button)button.disabled=false;}
-}
-async function changePassword(){const password=document.getElementById('newPassword').value,confirmPassword=document.getElementById('confirmNewPassword').value,msg=document.getElementById('settingsMessage');if(!currentUser){openLogin();return;}if(password.length<8){msg.textContent='নিরাপত্তার জন্য পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।';return;}if(password!==confirmPassword){msg.textContent='দুটি পাসওয়ার্ড মিলছে না।';return;}msg.textContent='পাসওয়ার্ড পরিবর্তন হচ্ছে...';const {error}=await sb.auth.updateUser({password});msg.textContent=error?'পরিবর্তন হয়নি: '+error.message:'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।';if(!error){document.getElementById('newPassword').value='';document.getElementById('confirmNewPassword').value='';}}
-const NATIVE_AUTH_REDIRECT='com.angelmemories.app://login-callback';
-let nativeAuthListenerReady=false;
-async function handleNativeAuthUrl(url){
- if(!url||!url.startsWith(NATIVE_AUTH_REDIRECT))return;
- const msg=document.getElementById('authMessage');
- try{
-  const parsed=new URL(url);
-  const hash=new URLSearchParams(parsed.hash.replace(/^#/,''));
-  const query=parsed.searchParams;
-  const authError=query.get('error_description')||hash.get('error_description')||query.get('error')||hash.get('error');
-  if(authError)throw new Error(decodeURIComponent(authError));
-  const code=query.get('code');
-  let result;
-  if(code)result=await sb.auth.exchangeCodeForSession(code);
-  else{
-   const access_token=hash.get('access_token')||query.get('access_token');
-   const refresh_token=hash.get('refresh_token')||query.get('refresh_token');
-   if(!access_token||!refresh_token)throw new Error('Google Login callback-এ session পাওয়া যায়নি।');
-   result=await sb.auth.setSession({access_token,refresh_token});
-  }
-  if(result.error)throw result.error;
-  await refreshSession();
-  closeLogin();
-  msg.textContent='Google দিয়ে সফলভাবে Login হয়েছে।';
- }catch(e){
-  if(msg)msg.textContent='Google Login সম্পন্ন হয়নি: '+(e.message||'আবার চেষ্টা করুন।');
- }finally{
-  const btn=document.getElementById('googleLoginBtn');if(btn)btn.disabled=false;
  }
-}
-async function setupNativeAuthDeepLinks(){
- if(!window.Capacitor?.isNativePlatform?.()||!window.AMApp)return;
- if(nativeAuthListenerReady)return;
- nativeAuthListenerReady=true;
- await window.AMApp.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
- const launch=await window.AMApp.getLaunchUrl();
- if(launch?.url)await handleNativeAuthUrl(launch.url);
-}
-async function signInWithGoogle(){
- const btn=document.getElementById('googleLoginBtn'),msg=document.getElementById('authMessage');
- btn.disabled=true;msg.textContent='Google Account দিয়ে Login হচ্ছে...';
- try{
-  if(window.Capacitor?.isNativePlatform?.()){
-   if(!window.AMBrowser||!window.AMApp)throw new Error('Native Login component লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
-   await setupNativeAuthDeepLinks();
-   const {data,error}=await sb.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:NATIVE_AUTH_REDIRECT,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}
-   });
-   if(error)throw error;
-   if(!data?.url)throw new Error('Google Login URL পাওয়া যায়নি।');
-   await window.AMBrowser.open({url:data.url});
-  }else{
-   const {error}=await sb.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:'select_account'}}
-   });
-   if(error)throw error;
-  }
- }catch(e){
-  msg.textContent='Google Login চালু হয়নি: '+(e.message||'Supabase Google Provider সেটিংস পরীক্ষা করুন।');
-  btn.disabled=false;
- }
+ byId('profileMessage').textContent=currentUser?'আপনার নিজের অ্যাকাউন্টের তথ্য।':'Profile দেখতে Login করুন।';
 }
 function closeLogin(){document.getElementById('loginModal').style.display='none';}
 function toggleAuthMode(){authMode=authMode==='login'?'signup':'login';document.getElementById('authHeading').textContent=authMode==='login'?'Login to your account':'Create your Angel Memories account';document.getElementById('authSubmit').textContent=authMode==='login'?'Login':'Sign Up';document.getElementById('authToggle').textContent=authMode==='login'?'Create new account':'Already have an account? Login';document.getElementById('authMessage').textContent='';}
