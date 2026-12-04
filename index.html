@@ -1261,6 +1261,7 @@ body img.profile-btn-photo,body #profilePhoto{content:normal!important}
 <div class="photo-view" id="photoView" role="dialog" aria-modal="true" aria-label="ছবির বড় ভিউ" onclick="if(event.target===this)closePhotoView()"><p class="photo-title" id="photoViewTitle"></p><img id="photoViewImage" alt="Full size memory"><div class="photo-actions"><button type="button" onclick="zoomPhoto(1.2)">＋ Zoom</button><button type="button" onclick="zoomPhoto(.833333)">－ Zoom</button><button type="button" onclick="resetPhotoZoom()">Reset</button><button type="button" id="photoDeleteBtn" class="danger" style="display:none" onclick="deletePhotoFromView()">🗑 Delete</button><button type="button" onclick="closePhotoView()">✕ Close</button></div></div>
 <div class="modal" id="loginModal"><div class="modalbox"><button class="close" onclick="closeLogin()">✕</button><img class="auth-brand-logo" src="/logo.png" alt="Angel Memories Logo"><h2>Angel Memories</h2><p id="authHeading">Login to your account</p><button type="button" id="googleLoginBtn" onclick="signInWithGoogle()" style="width:100%;margin:10px 0;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:9px;padding:12px 16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span aria-hidden="true" style="font-size:19px;font-weight:bold;color:#4285f4">G</span> Continue with Google</button><p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">অথবা Email দিয়ে Login করুন</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email"><br><input id="authPassword" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password"><br><button id="authSubmit" onclick="submitAuth()">Login</button><p><button style="background:#263c63;color:white" onclick="toggleAuthMode()" id="authToggle">Create new account</button></p><p id="authMessage" style="font-size:13px;color:#ffe58a"></p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.AMNativeBridgeReady=new Promise(resolve=>window.addEventListener("angelmemories-native-ready",()=>resolve(true),{once:true}));</script>
 <script type="module">
 window.AMNativeReady=(async()=>{
  try{
@@ -1310,6 +1311,7 @@ window.AMNativeReady=(async()=>{
  }catch(error){
   window.AMNativeInitError=error;
   console.error('Angel Memories native login initialization failed:',error);
+  window.dispatchEvent(new Event('angelmemories-native-ready'));
   return false;
  }
 })();
@@ -1381,7 +1383,7 @@ async function signInWithGoogle(){
    !!window.Capacitor?.isNativePlatform?.()||
    window.location.hostname==='localhost'||
    window.location.protocol==='capacitor:';
-  if(nativeApp&&window.AMNativeReady)await window.AMNativeReady;
+  if(nativeApp){if(window.AMNativeReady)await window.AMNativeReady;else if(window.AMNativeBridgeReady)await window.AMNativeBridgeReady;}
   if(nativeApp&&!window.AMBrowser?.open)throw new Error('Android Login module চালু হয়নি। ইন্টারনেট সংযোগ দিয়ে অ্যাপ বন্ধ করে আবার খুলুন।');
   const redirectTo=nativeApp?'bd.littleangel.gallery://login-callback':'https://angel-memories-official.vercel.app';
   const {data,error}=await sb.auth.signInWithOAuth({
