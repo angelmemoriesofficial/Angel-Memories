@@ -45,38 +45,10 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Configure Android Google sign-in deep link
-        shell: bash
+      - name: Generate official Android launcher icons and OAuth deep link
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          strings = Path("android/app/src/main/res/values/strings.xml")
-          content = strings.read_text()
-          scheme = '<string name="custom_url_scheme">bd.littleangel.gallery</string>'
-          if re.search(r'<string name="custom_url_scheme">.*?</string>', content):
-              content = re.sub(r'<string name="custom_url_scheme">.*?</string>', scheme, content)
-          else:
-              content = content.replace("</resources>", f"    {scheme}\n</resources>")
-          strings.write_text(content)
-
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          content = manifest.read_text()
-          intent_filter = """            <intent-filter>
-                          <action android:name="android.intent.action.VIEW" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                          <category android:name="android.intent.category.BROWSABLE" />
-                          <data android:scheme="@string/custom_url_scheme" />
-                      </intent-filter>
-          """
-          if 'android:scheme="@string/custom_url_scheme"' not in content:
-              match = re.search(r'(\s*)</activity>', content)
-              if not match:
-                  raise SystemExit("Could not find MainActivity closing tag in AndroidManifest.xml")
-              content = content[:match.start()] + intent_filter + content[match.start():]
-          manifest.write_text(content)
-          PY
+          python3 -m pip install --user pillow
+          python3 scripts/generate-android-icons.py
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
