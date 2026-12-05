@@ -1421,7 +1421,7 @@ async function signInWithGoogle(){
   // Capacitor's Android WebView normally runs on localhost. Detect it even
   // before the optional ESM plugin imports have finished loading.
   const ua=navigator.userAgent||'';
-  const androidWebView=/Android/i.test(ua)&&(/\\bwv\\b/i.test(ua)||/Version\\/[\\d.]+.*Chrome\\//i.test(ua));
+  const androidWebView=/Android/i.test(ua)&&(/\bwv\b/i.test(ua)||/Version\/[\d.]+.*Chrome\//i.test(ua));
   const nativeApp=window.AMNativePlatform===true||
    !!window.Capacitor?.isNativePlatform?.()||
    window.location.hostname==='localhost'||
