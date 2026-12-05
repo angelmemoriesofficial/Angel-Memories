@@ -29,6 +29,16 @@ Add these in **Settings → Secrets and variables → Actions** for this reposit
 
 Never commit the keystore, passwords, or Base64 key to the repository. Keep secure offline backups of the JKS file and its credentials.
 
+## Supabase native Google login
+
+In Supabase **Authentication → URL Configuration → Redirect URLs**, add this exact callback:
+
+```
+bd.littleangel.gallery://login-callback
+```
+
+The callback must match the Android app's registered deep link and the `redirectTo` value in `index.html`.
+
 ## Local build requirements
 
 - Node.js 22
