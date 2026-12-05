@@ -12,11 +12,22 @@ https://angel-memories-official.vercel.app/download/Angel-Memories.apk
 
 1. Open the repository's **Actions** tab.
 2. Select **Build Angel Memories Android APK**.
-3. Choose **Run workflow** on the `main` branch.
+3. Choose **Run workflow** on the `main` branch, or push a relevant app change.
 4. Wait for the workflow to finish successfully.
-5. Download the APK artifact or use the official website download above.
+5. Download the APK artifact from the completed run.
 
-Every relevant website or Android build change on `main` triggers a fresh APK build.
+When all four Android signing secrets are configured, the workflow creates a signed release APK. If any are missing, it creates a debug APK instead.
+
+## Release-signing secrets
+
+Add these in **Settings → Secrets and variables → Actions** for this repository:
+
+- `ANDROID_KEYSTORE_BASE64`: the complete contents of the private `ANDROID_KEYSTORE_BASE64.txt` file
+- `ANDROID_KEYSTORE_PASSWORD`: the keystore password
+- `ANDROID_KEY_ALIAS`: `angelmemories`
+- `ANDROID_KEY_PASSWORD`: the key password
+
+Never commit the keystore, passwords, or Base64 key to the repository. Keep secure offline backups of the JKS file and its credentials.
 
 ## Local build requirements
 
@@ -37,12 +48,10 @@ cd android
 
 The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## App identity and upgrade compatibility
+## App identity and OAuth callback
 
 - Display name: Angel Memories
 - Existing Android application ID: `bd.littleangel.gallery`
-- OAuth callback URI scheme: `com.angelmemories.app`
+- Native OAuth callback URI: `bd.littleangel.gallery://login-callback`
 
 The existing application ID is intentionally retained so that previously installed Android builds keep the same package identity. Do not change it unless a separate new Android app is intended.
-
-This workflow can use a debug signing key when release-signing secrets are not configured. A properly signed upgrade requires the original release keystore; never commit signing keys or passwords to the repository.
