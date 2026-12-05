@@ -1343,6 +1343,35 @@ async function saveThemePreference(theme){if(!currentUser){openLogin();return;}c
 function formatBytes(bytes){if(!bytes)return '0 Bytes';const units=['Bytes','KB','MB','GB','TB'];const i=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return (bytes/Math.pow(1024,i)).toFixed(i?2:0)+' '+units[i];}
 async function loadStorageUsage(){const count=document.getElementById('storageFileCount'),used=document.getElementById('storageUsed'),msg=document.getElementById('storageMessage');if(!currentUser){count.textContent='Login প্রয়োজন';used.textContent='—';msg.textContent='নিজের Storage দেখতে Login করুন।';return;}msg.textContent='তথ্য লোড হচ্ছে...';const {data,error}=await sb.from('media_items').select('size_bytes');if(error){msg.textContent='Storage তথ্য পাওয়া যায়নি: '+error.message;count.textContent='—';used.textContent='—';return;}const total=(data||[]).reduce((sum,item)=>sum+(Number(item.size_bytes)||0),0);count.textContent=String(data?.length||0);used.textContent=formatBytes(total);msg.textContent=currentRole==='admin'?'Admin view: সব ব্যবহারকারীর মোট ফাইলের হিসাব।':'শুধু আপনার নিজের ফাইলের হিসাব।';}
 const DEFAULT_PROFILE_AVATAR="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22%23064dbd%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2243%22%20r%3D%2221%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M20%20112c3-25%2019-38%2040-38s37%2013%2040%2038%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
+async function saveProfile(){
+ const msg=document.getElementById('profileMessage');
+ const fileInput=document.getElementById('profilePhotoInput');
+ const setMessage=(text)=>{if(msg)msg.textContent=text;};
+ if(!currentUser){setMessage('প্রথমে Login করুন।');return;}
+ const name=(document.getElementById('editProfileName')?.value||'').trim();
+ const phone=(document.getElementById('editProfilePhone')?.value||'').trim();
+ const details=(document.getElementById('editProfileDetails')?.value||'').trim();
+ const file=fileInput?.files?.[0]||null;
+ if(name.length>80||phone.length>30||details.length>500){setMessage('তথ্যের দৈর্ঘ্য সীমা অতিক্রম করেছে।');return;}
+ if(file&&(!file.type||!file.type.startsWith('image/'))){setMessage('শুধু ছবি নির্বাচন করুন।');return;}
+ if(file&&file.size>5*1024*1024){setMessage('ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।');return;}
+ setMessage('Profile সংরক্ষণ হচ্ছে...');
+ let avatarPath=currentUser.user_metadata?.avatar_path||null;
+ if(file){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  avatarPath=currentUser.id+'/profile/avatar-'+Date.now()+'.'+ext;
+  const {error:uploadError}=await sb.storage.from('angel-memories').upload(avatarPath,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+  if(uploadError){setMessage('ছবি Upload হয়নি: '+uploadError.message+'। Storage bucket/policy পরীক্ষা প্রয়োজন হতে পারে।');return;}
+ }
+ const updateData={display_name:name,phone,profile_details:details};
+ if(avatarPath)updateData.avatar_path=avatarPath;
+ const {data,error}=await sb.auth.updateUser({data:updateData});
+ if(error){setMessage('Profile সংরক্ষণ হয়নি: '+error.message);return;}
+ currentUser=data.user||currentUser;
+ if(fileInput)fileInput.value='';
+ await loadProfile();
+ setMessage(file?'Profile ও ছবি সফলভাবে আপডেট হয়েছে।':'Profile তথ্য সফলভাবে আপডেট হয়েছে।');
+}
 async function loadProfile(){
  const meta=currentUser?.user_metadata||{};
  const byId=id=>document.getElementById(id);
