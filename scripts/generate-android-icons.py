@@ -2,10 +2,10 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path("android/app/src/main/res")
-# Use the one approved Angel Memories logo for the website and Android icon.
-SOURCE = Path("logo.png")
+# Use the user-approved APK launcher artwork for Android, separate from the website logo.
+SOURCE = Path("apk icon.png")
 if not SOURCE.is_file():
-    raise SystemExit("Missing official Angel Memories logo: logo.png")
+    raise SystemExit("Missing approved Android launcher icon: apk icon.png")
 
 source = Image.open(SOURCE).convert("RGBA")
 
@@ -31,7 +31,6 @@ for density, size in adaptive_sizes.items():
     folder = ROOT / f"mipmap-{density}"
     folder.mkdir(parents=True, exist_ok=True)
     icon = make_icon(size)
-    # Keep the background transparent in the adaptive foreground layer.
     icon.putalpha(icon.getchannel("A"))
     icon.save(folder / "ic_launcher_foreground.png", optimize=True)
 
@@ -49,7 +48,7 @@ adaptive = '''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/a
 for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
     (ROOT / "mipmap-anydpi-v26" / name).write_text(adaptive, encoding="utf-8")
 
-print("Generated all Android launcher icons from the approved logo.png.")
+print("Generated Android launcher icons from apk icon.png.")
 
 # Register the OAuth callback URL so Android returns to the installed app.
 import xml.etree.ElementTree as ET
