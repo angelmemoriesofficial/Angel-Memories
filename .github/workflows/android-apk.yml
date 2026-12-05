@@ -64,6 +64,12 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+            ACTUAL_CERT_SHA256=$(keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore android/app/release-key.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" | sha256sum | awk '{print $1}')
+            EXPECTED_CERT_SHA256="62ced5a3aa5c8740691fcf77840e333e38c70f681c3906a61bf5a393b0b5c734"
+            if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::The configured GitHub signing key does not match the Angel Memories release keystore supplied for this project. Update the four ANDROID_* Actions secrets from the private keystore package."
+              exit 1
+            fi
             cat >> android/app/build.gradle <<'GRADLE'
 
           android {
